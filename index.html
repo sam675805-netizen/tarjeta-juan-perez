@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juan Pérez Electricista - Tarjeta digital</title>
+<style>
+  :root{ --ink:#221d1a; --mut:#8a7d70; --card:#fff; --line:#e9e0d4; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#f4f2ef;color:var(--ink);padding-bottom:96px}
+  header{background:linear-gradient(160deg,#1f2937,#374151);color:#f9fafb;padding:36px 22px 24px;text-align:center;border-radius:0 0 26px 26px}
+  header .mark{font-size:2.5rem}
+  h1{font-size:1.55rem;margin:8px 0 4px;font-weight:800;letter-spacing:.5px}
+  .tag{color:#cbd5e1;font-size:.9rem}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .chip{background:#ffffff14;border:1px solid #ffffff2e;padding:5px 13px;border-radius:999px;font-size:.76rem;color:#cbd5e1}
+  .toolbar{position:sticky;top:0;z-index:20;background:#f4f2ef;padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+  .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .search input{border:none;outline:none;flex:1;font-size:.95rem;background:transparent;color:var(--ink)}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:600;cursor:pointer}
+  .tab.on{background:#b45309;border-color:#b45309;color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px}
+  .card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 3px 10px rgba(40,25,15,.08);display:flex;flex-direction:column}
+  .ph{height:104px;display:flex;align-items:center;justify-content:center;font-size:2.9rem}
+  .pbody{padding:10px 12px 12px;display:flex;flex-direction:column;flex:1}
+  .pbody h3{font-size:.92rem;margin-bottom:3px}
+  .pbody p{font-size:.72rem;color:var(--mut);line-height:1.35;flex:1}
+  .price{font-weight:800;color:#b45309;margin:6px 0 8px;font-size:.98rem}
+  .add{background:#b45309;color:#fff;border:none;border-radius:10px;padding:9px;font-size:.82rem;font-weight:700;cursor:pointer;width:100%}
+  .step{display:flex;align-items:center;justify-content:space-between;background:#f6f1e8;border-radius:10px;padding:4px}
+  .step button{width:32px;height:32px;border:none;border-radius:8px;background:#b45309;color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer}
+  .step b{font-size:.95rem}
+  .empty{text-align:center;padding:48px 20px;color:var(--mut)}
+  .empty .big{font-size:2.6rem;margin-bottom:10px}
+  .info{margin:6px 16px 16px;background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 3px 10px rgba(40,25,15,.08)}
+  .info h2{font-size:1.02rem;color:var(--ink);margin-bottom:10px;text-transform:none;letter-spacing:0;padding:0}
+  .info ul{list-style:none;font-size:.88rem;display:grid;gap:8px}
+  .info li{display:flex;gap:10px;align-items:flex-start}
+  footer{text-align:center;padding:0 18px 24px;font-size:.72rem;color:var(--mut)}
+  .demo-tag{position:fixed;top:10px;right:10px;background:#000a;color:#fff;font-size:.65rem;padding:3px 10px;border-radius:999px;z-index:60}
+  /* barra del carrito */
+  .bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:flex;align-items:center;justify-content:space-between;background:#1c1a19;color:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;border:none;font-size:.95rem}
+  .bar .n{background:#b45309;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.82rem;margin-right:8px}
+  .bar .t{font-weight:800}
+  .bar.hidden{display:none}
+  /* hoja del carrito */
+  .sheet-wrap{position:fixed;inset:0;z-index:50;background:rgba(15,10,5,.55);display:none}
+  .sheet-wrap.open{display:block}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;background:var(--card);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+  .sheet header{background:none;color:var(--ink);padding:16px 18px 10px;text-align:left;border-radius:0;display:flex;justify-content:space-between;align-items:center}
+  .sheet header h2{font-size:1.15rem;margin:0}
+  .x{border:none;background:#f1ece3;border-radius:50%;width:32px;height:32px;font-size:1rem;cursor:pointer}
+  .sheet .scroll{overflow-y:auto;padding:0 18px 18px}
+  .line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .line .em{width:36px;height:36px;flex-shrink:0}
+  .line .mid{flex:1}
+  .line .mid b{font-size:.9rem;display:block}
+  .line .mid span{font-size:.75rem;color:var(--mut)}
+  .line .step{width:96px}
+  .line .step button{width:28px;height:28px}
+  .del{border:none;background:none;color:#c0392b;font-size:.95rem;cursor:pointer;padding:4px}
+  .totals{padding:12px 0;font-size:.9rem}
+  .totals .row{display:flex;justify-content:space-between;padding:3px 0}
+  .totals .grand{font-size:1.08rem;font-weight:800;border-top:2px solid var(--line);margin-top:6px;padding-top:8px}
+  .f{margin:10px 0}
+  .f label{display:block;font-size:.78rem;font-weight:700;color:var(--mut);margin-bottom:4px}
+  .f input,.f select,.f textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.92rem;background:#fdfbf7;color:var(--ink);outline:none;font-family:inherit}
+  .f textarea{resize:vertical;min-height:56px}
+  .send{display:flex;align-items:center;justify-content:center;gap:8px;background:#25d366;color:#fff;border:none;border-radius:12px;padding:14px;font-size:1rem;font-weight:800;cursor:pointer;width:100%;margin-top:8px;text-decoration:none}
+  .hint{font-size:.72rem;color:var(--mut);text-align:center;margin-top:8px}
+  .cempty{text-align:center;padding:26px 10px;color:var(--mut)}
+  .cempty .big{font-size:2.2rem;margin-bottom:8px}
+  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1c1a19;color:#fff;padding:8px 16px;border-radius:999px;font-size:.82rem;opacity:0;transition:opacity .2s;z-index:70;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="demo-tag">DEMO · datos ficticios</div>
+<header>
+  <div class="mark">⚡</div>
+  <h1>Juan Pérez · Electricista</h1>
+  <div class="tag">Instalaciones y reparaciones eléctricas · 15 años de experiencia</div>
+  <div class="chips"><span class="chip">🚨 Urgencias 24/7</span><span class="chip">🧰 Trabajo garantizado</span><span class="chip">📍 Oaxaca y alrededores</span></div>
+</header>
+
+<div class="toolbar">
+  <div class="search">🔎 <input id="q" type="search" placeholder="Buscar servicio..." oninput="render()"></div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="grid" id="grid"></div>
+<div class="empty" id="noResults" style="display:none"><div class="big">🧐</div>No encontramos nada con esa búsqueda.<br>Prueba con otra palabra.</div>
+
+<div class="info">
+  <h2>Datos del servicio</h2>
+  <ul><li>🪪 <span>Técnico con cédula y 15 años de experiencia comprobable.</span></li><li>🧾 <span>Presupuesto sin compromiso y factura si la necesitas.</span></li><li>⏱️ <span>Urgencias el mismo día en zona centro.</span></li></ul>
+</div>
+<footer>Tarjeta digital de demostración · Juan Pérez es una persona ficticia</footer>
+
+<button class="bar hidden" id="bar" onclick="openSheet()"><span><span class="n" id="barN">0</span> Ver solicitud</span><span class="t" id="barT">$0</span></button>
+
+<div class="sheet-wrap" id="wrap" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <header><h2>Tu solicitud</h2><button class="x" onclick="closeSheet()">✕</button></header>
+    <div class="scroll">
+      <div id="lines"></div>
+      <div class="cempty" id="cEmpty"><div class="big">🛒</div>Aún no agregas servicios.<br>Elige lo que necesitas.</div>
+      <div id="cartBody" style="display:none">
+        <div class="totals" id="totals"></div>
+        <div id="fields"></div>
+        <button class="send" id="send" onclick="sendWA()">🟢 Solicitar por WhatsApp</button>
+        <div class="hint">Se abre WhatsApp con tu solicitud ya escrito. No se cobra nada aquí.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const WA = "https://wa.me/529515678901?text=";
+const CFG = {"addLabel": "Solicitar", "cartSingular": "tu solicitud", "msgIntro": "Hola Juan, necesito estos servicios:", "fields": [{"id": "nombre", "label": "Tu nombre", "ph": "Ej. Luis Gómez", "required": true, "msg": "Nombre"}, {"id": "urgencia", "label": "¿Qué tan urgente es?", "type": "select", "options": ["Hoy si se puede", "Esta semana", "Solo cotizo"], "msg": "Urgencia"}, {"id": "direccion", "label": "Dirección del servicio", "ph": "Calle, número, colonia", "msg": "Dirección"}, {"id": "notas", "label": "Describe el problema", "type": "textarea", "ph": "Se fue la luz en la cocina...", "msg": "Detalle"}], "products": [{"id": "revision", "name": "Revisión general", "desc": "Diagnóstico de instalación con reporte.", "price": 250, "cat": "Diagnóstico", "bg": "#fdeeda", "unit": "/visita", "svg": "<svg viewBox=\"0 0 80 80\" width=\"100%\" height=\"100%\" style=\"max-height:96px\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"36\" cy=\"34\" r=\"14\" fill=\"#cfe3ec\" stroke=\"#b45309\" stroke-width=\"5\"/><rect x=\"46\" y=\"44\" width=\"16\" height=\"7\" rx=\"3.5\" transform=\"rotate(45 46 44)\" fill=\"#b45309\"/><path d=\"M30 36l5 4 8-9\" stroke=\"#1f2937\" stroke-width=\"3.4\" fill=\"none\" stroke-linecap=\"round\"/></svg>"}, {"id": "corto", "name": "Reparación de corto", "desc": "Localización y reparación de falla.", "price": 450, "cat": "Reparaciones", "bg": "#fdeeda", "unit": "/servicio", "svg": "<svg viewBox=\"0 0 80 80\" width=\"100%\" height=\"100%\" style=\"max-height:96px\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"26\" y=\"26\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#1f2937\"/><rect x=\"29\" y=\"18\" width=\"4\" height=\"10\" fill=\"#1f2937\"/><rect x=\"39\" y=\"18\" width=\"4\" height=\"10\" fill=\"#1f2937\"/><path d=\"M46 30l8-4-4 10 8-2-12 16 4-12-8 2z\" fill=\"#f2c14e\"/></svg>"}, {"id": "apagador", "name": "Cambio de apagador/contacto", "desc": "Incluye material básico.", "price": 180, "cat": "Reparaciones", "bg": "#fdf3e3", "unit": "/pieza", "svg": "<svg viewBox=\"0 0 80 80\" width=\"100%\" height=\"100%\" style=\"max-height:96px\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"26\" y=\"16\" width=\"28\" height=\"48\" rx=\"6\" fill=\"#fff\" stroke=\"#cbd5e1\" stroke-width=\"3\"/><rect x=\"33\" y=\"26\" width=\"14\" height=\"26\" rx=\"4\" fill=\"#e2e8f0\"/><rect x=\"33\" y=\"26\" width=\"14\" height=\"13\" rx=\"4\" fill=\"#b45309\"/><circle cx=\"40\" cy=\"58\" r=\"3\" fill=\"#cbd5e1\"/></svg>"}, {"id": "centro", "name": "Centro de carga nuevo", "desc": "Instalación con pastillas y balanceo.", "price": 1500, "cat": "Instalaciones", "bg": "#eef0f2", "unit": "/servicio", "svg": "<svg viewBox=\"0 0 80 80\" width=\"100%\" height=\"100%\" style=\"max-height:96px\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"20\" y=\"16\" width=\"40\" height=\"50\" rx=\"6\" fill=\"#1f2937\"/><rect x=\"26\" y=\"22\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#f2c14e\"/><rect x=\"42\" y=\"22\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#f2c14e\"/><rect x=\"26\" y=\"34\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#cbd5e1\"/><rect x=\"42\" y=\"34\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#cbd5e1\"/><rect x=\"26\" y=\"46\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#cbd5e1\"/><rect x=\"42\" y=\"46\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#cbd5e1\"/><circle cx=\"40\" cy=\"60\" r=\"2.6\" fill=\"#e74c3c\"/></svg>"}, {"id": "lamparas", "name": "Instalación de lámparas", "desc": "Hasta 3 lámparas o ventiladores.", "price": 550, "cat": "Instalaciones", "bg": "#eef0f2", "unit": "/visita", "svg": "<svg viewBox=\"0 0 80 80\" width=\"100%\" height=\"100%\" style=\"max-height:96px\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12v12\" stroke=\"#1f2937\" stroke-width=\"3\"/><path d=\"M28 24h24l6 16H22z\" fill=\"#f2c14e\"/><circle cx=\"40\" cy=\"46\" r=\"5\" fill=\"#f6d98b\"/><path d=\"M32 54q8 6 16 0\" stroke=\"#b45309\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></svg>"}, {"id": "tierra", "name": "Tierra física", "desc": "Instalación de electrodo y medición.", "price": 900, "cat": "Instalaciones", "bg": "#e8efe8", "unit": "/servicio", "svg": "<svg viewBox=\"0 0 80 80\" width=\"100%\" height=\"100%\" style=\"max-height:96px\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 14v30\" stroke=\"#1f2937\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M26 44h28M31 52h18M35 60h10\" stroke=\"#b45309\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M40 14l-8 8M40 14l8 8\" stroke=\"#1f2937\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"}, {"id": "urgencia", "name": "Urgencia 24/7", "desc": "Atención inmediata, cualquier día.", "price": 600, "cat": "Urgencias", "bg": "#fde4e0", "unit": "/visita", "svg": "<svg viewBox=\"0 0 80 80\" width=\"100%\" height=\"100%\" style=\"max-height:96px\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M28 40a12 12 0 0 1 24 0v6H28z\" fill=\"#e74c3c\"/><rect x=\"24\" y=\"46\" width=\"32\" height=\"6\" rx=\"3\" fill=\"#c0392b\"/><path d=\"M40 24v-6M26 28l-5-5M54 28l5-5\" stroke=\"#e8a83c\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"38\" r=\"4\" fill=\"#f6d98b\"/></svg>"}, {"id": "bombeo", "name": "Bomba de agua", "desc": "Instalación o reparación eléctrica de bomba.", "price": 700, "cat": "Reparaciones", "bg": "#e3eef6", "unit": "/servicio", "svg": "<svg viewBox=\"0 0 80 80\" width=\"100%\" height=\"100%\" style=\"max-height:96px\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"34\" cy=\"40\" r=\"14\" fill=\"#8fb8d8\"/><circle cx=\"34\" cy=\"40\" r=\"7\" fill=\"#1273b8\"/><rect x=\"46\" y=\"34\" width=\"16\" height=\"12\" rx=\"3\" fill=\"#1f2937\"/><path d=\"M58 52q4 6 0 10t-6-4\" fill=\"#4aa3df\"/><path d=\"M52 58q2 4 0 6\" stroke=\"#4aa3df\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></svg>"}]};
+const KEY = "cart_tarjeta";
+let cart = {};
+try{ cart = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){ cart = {}; }
+let cat = "Todo";
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toLocaleString("es-MX");
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(cart)); }
+function count(){ return Object.values(cart).reduce((a,b)=>a+b,0); }
+function total(){ return Object.entries(cart).reduce((a,[id,q])=>{ const p=CFG.products.find(p=>p.id===id); return a + (p? p.price*q : 0); },0); }
+
+function renderTabs(){
+  const cats = ["Todo", ...new Set(CFG.products.map(p=>p.cat))];
+  $("tabs").innerHTML = cats.map(c=>`<button class="tab ${c===cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join("");
+}
+
+function render(){
+  renderTabs();
+  const q = ($("q").value||"").toLowerCase().trim();
+  const list = CFG.products.filter(p =>
+    (cat==="Todo" || p.cat===cat) &&
+    (!q || (p.name+" "+p.desc+" "+p.cat).toLowerCase().includes(q)));
+  $("noResults").style.display = list.length ? "none" : "block";
+  $("grid").innerHTML = list.map(p=>{
+    const q2 = cart[p.id]||0;
+    const ctl = q2===0
+      ? `<button class="add" onclick="setQty('${p.id}',1)">＋ ${CFG.addLabel}</button>`
+      : `<div class="step"><button onclick="setQty('${p.id}',${q2-1})">−</button><b>${q2}</b><button onclick="setQty('${p.id}',${q2+1})">＋</button></div>`;
+    return `<div class="card">
+      <div class="ph" style="background:${p.bg}">${p.svg}</div>
+      <div class="pbody"><h3>${p.name}</h3><p>${p.desc}</p>
+      <div class="price">${money(p.price)}${p.unit? " <small style='font-weight:400;color:var(--mut)'>"+p.unit+"</small>":""}</div>
+      ${ctl}</div></div>`;
+  }).join("");
+  const n = count(), t = total();
+  $("bar").classList.toggle("hidden", n===0);
+  $("barN").textContent = n;
+  $("barT").textContent = money(t);
+  if ($("wrap").classList.contains("open")) renderSheet();
+}
+
+function setQty(id, q){
+  if (q<=0) delete cart[id]; else cart[id]=q;
+  save(); render();
+  if (q>0 && (cart[id]===1 && q===1)) toast("Agregado a " + CFG.cartSingular);
+}
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.opacity=1; setTimeout(()=>t.style.opacity=0,1200); }
+
+function openSheet(){ $("wrap").classList.add("open"); renderSheet(); }
+function closeSheet(){ $("wrap").classList.remove("open"); }
+
+function renderSheet(){
+  const ids = Object.keys(cart);
+  $("cEmpty").style.display = ids.length ? "none" : "block";
+  $("cartBody").style.display = ids.length ? "block" : "none";
+  $("lines").innerHTML = ids.map(id=>{
+    const p = CFG.products.find(p=>p.id===id); if(!p) return "";
+    const q = cart[id];
+    return `<div class="line">
+      <div class="em">${p.svg}</div>
+      <div class="mid"><b>${p.name}</b><span>${money(p.price)}${p.unit? " "+p.unit : ""}</span></div>
+      <div class="step"><button onclick="setQty('${id}',${q-1})">−</button><b>${q}</b><button onclick="setQty('${id}',${q+1})">＋</button></div>
+      <button class="del" onclick="setQty('${id}',0)" title="Quitar">🗑</button>
+    </div>`;
+  }).join("");
+  const t = total();
+  $("totals").innerHTML =
+    ids.map(id=>{ const p=CFG.products.find(p=>p.id===id); return `<div class="row"><span>${cart[id]} × ${p.name}</span><span>${money(p.price*cart[id])}</span></div>`; }).join("") +
+    `<div class="row grand"><span>Total</span><span>${money(t)}</span></div>`;
+  if (!$("fields").dataset.built){
+    $("fields").innerHTML = CFG.fields.map(f=>{
+      if (f.type==="select") return `<div class="f"><label>${f.label}</label><select id="f_${f.id}" onchange="updSummary()">${f.options.map(o=>`<option>${o}</option>`).join("")}</select></div>`;
+      if (f.type==="textarea") return `<div class="f"><label>${f.label}</label><textarea id="f_${f.id}" placeholder="${f.ph||""}" oninput="updSummary()"></textarea></div>`;
+      return `<div class="f"><label>${f.label}</label><input id="f_${f.id}" type="${f.type||"text"}" placeholder="${f.ph||""}" oninput="updSummary()"></div>`;
+    }).join("");
+    $("fields").dataset.built = "1";
+  }
+}
+
+function fval(id){ const el = $("f_"+id); return el ? el.value.trim() : ""; }
+
+function compose(){
+  const ids = Object.keys(cart);
+  const L = [];
+  L.push(CFG.msgIntro);
+  L.push("");
+  ids.forEach(id=>{ const p=CFG.products.find(p=>p.id===id); L.push(`• ${cart[id]} × ${p.name} — ${money(p.price*cart[id])}`); });
+  L.push("");
+  L.push(`Total: ${money(total())}`);
+  L.push("");
+  CFG.fields.forEach(f=>{ const v=fval(f.id); if (v) L.push(`${f.msg||f.label}: ${v}`); });
+  return L.join("\n");
+}
+
+function updSummary(){ /* los campos se leen al enviar; nada que redibujar */ }
+
+function sendWA(){
+  if (!Object.keys(cart).length) return;
+  const req = CFG.fields.find(f=>f.required);
+  if (req && !fval(req.id)){ toast("Falta: " + req.label); $("f_"+req.id).focus(); return; }
+  window.open(WA + encodeURIComponent(compose()), "_blank");
+}
+
+render();
+</script>
+</body>
+</html>
