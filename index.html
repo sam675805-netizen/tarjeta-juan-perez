@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a237e">
 <title>Juan Pérez Electricista - Tarjeta digital</title>
 <style>
   :root{ --ink:#221d1a; --mut:#8a7d70; --card:#fff; --line:#e9e0d4; }
@@ -225,5 +226,64 @@ function sendWA(){
 
 render();
 </script>
+
+<style id="v2css">
+  :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  .v2-promo{margin:12px 16px 0;background:#fff8e1;border:1px dashed #d4a017;color:#6b4e00;padding:10px 14px;border-radius:12px;font-size:.85rem;line-height:1.45;display:flex;gap:8px;align-items:flex-start}
+  .v2-promo b{white-space:nowrap}
+  .v2-open{position:fixed;top:10px;left:10px;z-index:60;font-size:.65rem;padding:3px 10px;border-radius:999px;background:#0a0a;color:#fff;letter-spacing:.4px}
+  .v2-open.on{background:#1e7d32}
+  .v2-open.off{background:#b71c1c}
+  .v2-fab{position:fixed;z-index:55;border:none;border-radius:50%;width:44px;height:44px;font-size:1.05rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);color:#fff;display:flex;align-items:center;justify-content:center}
+  .v2-share{left:12px;bottom:76px;background:#455a64}
+  .v2-top{left:12px;bottom:128px;background:#37474f;visibility:hidden;opacity:0;transition:opacity .2s}
+  .v2-top.show{visibility:visible;opacity:1}
+  .v2-mini-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c1a19;color:#fff;padding:8px 16px;border-radius:999px;font-size:.8rem;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none}
+  @media print{.v2-fab,.v2-open,.demo-tag,.bar,.v2-mini-toast{display:none!important}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+
+<script id="v2js">
+(function(){
+  var CFG = {"promo": ["Urgencias electricas 24/7. Llegada el mismo dia dentro de la ciudad. Trabajo con garantia escrita de 6 meses."], "promoRotate": false, "hours": "247", "color": "#1a237e"};
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+  function miniToast(msg){
+    var t=el('div','v2-mini-toast'); t.textContent=msg; document.body.appendChild(t);
+    requestAnimationFrame(function(){ t.style.opacity='1'; });
+    setTimeout(function(){ t.style.opacity='0'; setTimeout(function(){ t.remove(); },300); }, 2200);
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var tag=document.querySelector('.demo-tag'); if(tag) tag.textContent='DEMO v2 · datos ficticios';
+    var promos = CFG.promoRotate ? [CFG.promo[new Date().getDay()]] : CFG.promo;
+    if(promos && promos[0]){
+      var p=el('div','v2-promo','<b>HOY</b><span>'+promos[0]+'</span>');
+      var h=document.querySelector('header');
+      if(h && h.parentNode) h.parentNode.insertBefore(p, h.nextSibling); else document.body.insertBefore(p, document.body.firstChild);
+    }
+    var H=CFG.hours;
+    if(H==='247'){
+      document.body.appendChild(el('div','v2-open on','ABIERTO 24/7 · urgencias'));
+    } else if(H){
+      var now=new Date(), dia=now.getDay(), hora=now.getHours()+now.getMinutes()/60;
+      var abierto = H.dias.indexOf(dia)>=0 && hora>=H.abre && hora<H.cierra;
+      var txt = abierto ? ('ABIERTO AHORA · cierra '+H.cierra+':00') : ('CERRADO · abre '+H.abre+':00 ('+H.nota+')');
+      document.body.appendChild(el('div','v2-open '+(abierto?'on':'off'), txt));
+    }
+    var share=el('button','v2-fab v2-share','&#8599;'); share.title='Compartir'; share.setAttribute('aria-label','Compartir esta pagina');
+    share.onclick=function(){
+      var data={title:document.title, text:document.title, url:location.href};
+      if(navigator.share){ navigator.share(data).catch(function(){}); }
+      else if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ miniToast('Enlace copiado'); }); }
+      else { miniToast(location.href); }
+    };
+    document.body.appendChild(share);
+    var top=el('button','v2-fab v2-top','&#8593;'); top.title='Subir'; top.setAttribute('aria-label','Volver arriba');
+    top.onclick=function(){ window.scrollTo({top:0, behavior:'smooth'}); };
+    document.body.appendChild(top);
+    window.addEventListener('scroll', function(){ top.classList.toggle('show', window.scrollY>400); }, {passive:true});
+  });
+})();
+</script>
+
 </body>
 </html>
