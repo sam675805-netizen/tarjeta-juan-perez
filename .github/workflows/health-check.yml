@@ -1,0 +1,19 @@
+name: Revision diaria del sitio
+
+on:
+  schedule:
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: El sitio responde 200
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" https://sam675805-netizen.github.io/tarjeta-juan-perez/)
+          echo "HTTP $code"
+          test "$code" = "200"
